@@ -162,6 +162,9 @@ function formatSpawnFailure(binary: string, error: unknown): string {
 	if (normalized.includes("posix_spawnp failed") || normalized.includes("enoent")) {
 		return `Failed to launch "${binary}". Command not found. Install a supported agent CLI and select it in Settings.`;
 	}
+	if (normalized.includes("ebadarch") || normalized.includes("bad cpu type")) {
+		return `Failed to launch "${binary}". The binary is incompatible with this system's CPU architecture. On Apple Silicon Macs, install the arm64 version of the agent CLI.`;
+	}
 	return `Failed to launch "${binary}": ${message}`;
 }
 
@@ -170,6 +173,9 @@ function formatShellSpawnFailure(binary: string, error: unknown): string {
 	const normalized = message.toLowerCase();
 	if (normalized.includes("posix_spawnp failed") || normalized.includes("enoent")) {
 		return `Failed to launch "${binary}". Command not found on this system.`;
+	}
+	if (normalized.includes("ebadarch") || normalized.includes("bad cpu type")) {
+		return `Failed to launch "${binary}". The binary is incompatible with this system's CPU architecture. On Apple Silicon Macs, ensure the shell binary supports arm64.`;
 	}
 	return `Failed to launch "${binary}": ${message}`;
 }

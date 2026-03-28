@@ -5,6 +5,33 @@
 - Node.js 20+
 - npm 10+
 
+## macOS (Apple Silicon / M-series)
+
+Kanban runs natively on Apple Silicon (M1/M2/M3) and is tested in CI on `macos-latest`.
+
+A few things to know before setting up on an Apple Silicon Mac:
+
+**Node.js**: Install an ARM64-native build of Node.js. The easiest path is [nvm](https://github.com/nvm-sh/nvm) — a `.nvmrc` file is included in the repo pinning the recommended version. With nvm installed, run:
+
+```bash
+nvm install
+nvm use
+```
+
+Avoid installing Node.js via Rosetta (x86_64 build) because it causes native modules like `node-pty` to compile or run as x86_64, leading to slower performance and occasional spawn failures.
+
+**Xcode Command Line Tools**: `node-pty` is a native module that compiles during `npm install`. Make sure Xcode CLT are installed:
+
+```bash
+xcode-select --install
+```
+
+If you see an error like `gyp: No Xcode or CLT version detected` during `npm install`, run the command above and retry.
+
+**Agent CLI binaries**: Make sure any AI agent CLI you use (Claude, Codex, Gemini, etc.) is also installed as a native ARM64 binary. Running Intel-only (x86_64) agent CLIs on Apple Silicon without Rosetta will fail with a "bad CPU type" error; with Rosetta those binaries work but are noticeably slower than native ARM64 versions.
+
+**Memory (8 GB systems)**: Kanban runs many parallel agent sessions, each with its own PTY and terminal history buffer. To stay within budget on an 8 GB Mac, limit the number of concurrently running agent cards to four or fewer. Node.js manages its own heap and will page aggressively if RAM is scarce.
+
 ## Install
 
 ```bash
